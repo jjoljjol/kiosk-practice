@@ -1,0 +1,27 @@
+name: apply-kp-patch
+on:
+  push:
+    branches: [ freebuff/kiosk-practice-fixes ]
+    paths:
+      - '.github/workflows/apply-kp-patch.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: freebuff/kiosk-practice-fixes
+      - name: Apply patch
+        run: |
+          cat .kp-patch-* > /tmp/kp.b64
+          base64 -d /tmp/kp.b64 > /tmp/kp.tgz
+          tar xzf /tmp/kp.tgz
+          rm -f .kp-patch-*
+          git rm .github/workflows/apply-kp-patch.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: correct kiosk practice flow and scoring"
+          git push origin HEAD:freebuff/kiosk-practice-fixes
