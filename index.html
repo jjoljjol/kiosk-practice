@@ -3,40 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>각종 키오스크 사용법 연습 · AIorSI</title>
-<meta name="description" content="Practice cafe, hospital, kiosk, and ticket machines safely at home.">
+<title>각종 키오스크 사용법 연습 · 공통 메뉴 용어 풀이 · AIorSI</title>
+<meta name="description" content="카페·패스트푸드·병원·무인민원발급기·승차권 발권까지 가상 키오스크로 눌러 보며 연습하는 무료 웹앱. 매장/포장, ICE/HOT, 포인트 적립 건너뛰기, 접수/수납/처방전, 신용카드 IC칩, 간편결제 같은 공통 메뉴를 쉬운 말로 풀어 주고, 공통 메뉴 사전(치트시트)을 제공합니다. 실제 결제·발급 없음, 서버 전송 없음.">
 <link rel="canonical" href="https://jjoljjol.github.io/kiosk-practice/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="각종 키오스크 사용법 연습 · AIorSI">
-<meta property="og:description" content="Practice cafe, hospital, kiosk, and ticket machines safely at home.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="각종 키오스크 사용법 연습 · 공통 메뉴 용어 풀이 · AIorSI">
+<meta property="og:description" content="어떤 가게 기기에서도 통하는 공통 메뉴(매장/포장, ICE/HOT, 옵션 추가, 포인트 적립 건너뛰기, 접수/수납, 신용카드 IC칩 등)를 쉬운 말풍선으로 익히고 5가지 키오스크 흐름을 눌러 보며 연습하세요.">
 <meta property="og:url" content="https://jjoljjol.github.io/kiosk-practice/">
 <meta property="og:site_name" content="AIorSI">
+<meta name="twitter:card" content="summary">
 <meta name="google-adsense-account" content="ca-pub-9123074917105769">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "각종 키오스크 사용법 연습", "url": "https://jjoljjol.github.io/kiosk-practice/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "inLanguage": "ko", "description": "Practice cafe, hospital, kiosk, and ticket machines safely at home.", "author": {"@type": "Organization", "name": "AIorSI"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "각종 키오스크 사용법 연습", "url": "https://jjoljjol.github.io/kiosk-practice/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "inLanguage": "ko", "description": "가상 키오스크 화면을 눌러 보며 주문·접수·수납·발권을 연습하고 공통 메뉴 용어를 쉬운 말로 익히는 정적 웹앱", "author": {"@type": "Organization", "name": "AIorSI"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "키오스크에서 공통 메뉴로 주문하는 법", "inLanguage": "ko", "step": [{"@type": "HowToStep", "name": "화면 누르기", "text": "화면 아무 곳이나 누르면 시작됩니다."}, {"@type": "HowToStep", "name": "매장/포장 고르기", "text": "가게 안에서 먹으면 매장, 들고 가면 포장(테이크아웃)을 누릅니다."}, {"@type": "HowToStep", "name": "메뉴와 옵션 고르기", "text": "메뉴를 고르고 HOT/ICE와 옵션을 정합니다. 옵션은 건너뛰어도 됩니다."}, {"@type": "HowToStep", "name": "포인트 적립 건너뛰기", "text": "포인트 적립이나 제휴할인을 원하지 않으면 건너뛰기나 아니오를 누릅니다."}, {"@type": "HowToStep", "name": "카드 결제", "text": "신용카드를 고르고 카드의 IC칩이 아래쪽을 향하게 넣은 뒤 카드를 챙깁니다."}]}</script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body data-app-title="각종 키오스크 사용법 연습">
-<header class="site-header"><a class="brand" href="./"><span data-brand>AIorSI</span></a></header>
-<main class="wrap">
-<p class="badge">Phase 0 · 스캐폴딩</p>
-<h1>각종 키오스크 사용법 연습</h1>
-<p class="lead">집에서 폰·태블릿으로 실제 키오스크 화면처럼 눌러 보며 주문·발권·수납을 연습하는 정적 PWA입니다.</p>
-<section class="card" aria-labelledby="about-title">
-<h2 id="about-title">소개</h2>
-<p>이 앱은 <span data-brand>AIorSI</span>가 만드는 정적 웹앱입니다. 서버 없이 브라우저 안에서만 동작하며, 입력값과 파일을 서버로 보내지 않습니다.</p>
-</section>
-<section class="card" aria-labelledby="next-title">
-<h2 id="next-title">준비 중</h2>
-<p>공통 스캐폴딩이 준비되었습니다. 앱 기능은 다음 단계에서 구현됩니다.</p>
-<p><a class="btn" href="https://github.com/jjoljjol/kiosk-practice">저장소 보기</a></p>
-</section>
-<aside class="ad-slot" hidden aria-hidden="true" data-ad-slot="below-content"></aside>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <a class="brand" href="./"><span data-brand>AIorSI</span></a>
+  <span class="badge badge-practice">연습용 화면 · 실제 결제·발급이 되지 않아요</span>
+</header>
+<main id="main" class="wrap">
+  <h1>각종 키오스크<br>사용법 연습</h1>
+  <p class="lead">어떤 가게 기기에서도 비슷하게 나오는 <strong>공통 메뉴</strong>가 무슨 말인지 쉬운 말풍선으로 먼저 익히고, 5가지 가상 키오스크 화면을 직접 눌러 보며 주문·접수·수납·발권 흐름을 연습하세요. 특정 매장 화면을 베낀 것이 아니라 <strong>어디서나 통하는 기본 화면</strong>으로 만들었어요.</p>
+  <p class="estimate-banner" role="note"><strong>연습용 화면이에요</strong><br>실제로 결제·발급되지 않습니다. 개인정보를 입력하지 않아도 되고, 화면의 글과 버튼은 이 브라우저 안에서만 처리됩니다.</p>
+
+  <div class="tabs" role="tablist" aria-label="화면 선택">
+    <button type="button" role="tab" id="tab-practice-btn" class="tab-btn" aria-selected="true" aria-controls="panel-practice" data-tab="practice">① 키오스크 연습</button>
+    <button type="button" role="tab" id="tab-cheatsheet-btn" class="tab-btn" aria-selected="false" aria-controls="panel-cheatsheet" data-tab="cheatsheet">② 공통 메뉴 사전</button>
+  </div>
+
+  <section class="card settings-card" aria-labelledby="settings-title">
+    <h2 id="settings-title" class="settings-title">읽기 편하게 바꾸기</h2>
+    <div class="settings-row">
+      <div class="field-inline" role="group" aria-label="글자 크기">
+        <span class="settings-label">글자 크기</span>
+        <button type="button" class="size-btn" data-size="normal" aria-pressed="true">보통</button>
+        <button type="button" class="size-btn" data-size="large" aria-pressed="false">크게</button>
+        <button type="button" class="size-btn" data-size="xlarge" aria-pressed="false">아주 크게</button>
+      </div>
+      <label class="check"><input type="checkbox" id="tts-enabled" checked> 화면 글 읽어 주기 (소리)</label>
+    </div>
+    <p class="help">글자 크기와 소리 설정은 이 기기에만 기억됩니다. 소리가 나지 않는 기기에서는 글자를 크게 해서 보세요.</p>
+  </section>
+
+  <div id="panel-practice" role="tabpanel" aria-labelledby="tab-practice-btn">
+    <section id="home-view" aria-labelledby="home-title">
+      <h2 id="home-title">어떤 키오스크를 연습할까요?</h2>
+      <p class="help">연습을 고르면 큰 말풍선이 하나씩 알려 줘요. 틀려도 감점이 없으니 마음대로 눌러 보세요.</p>
+      <div id="scenario-list" class="scenario-list"></div>
+      <aside class="ad-slot" hidden aria-hidden="true" data-ad-slot="below-scenario-list"></aside>
+    </section>
+
+    <section id="practice-view" hidden aria-labelledby="step-title">
+      <div class="practice-toolbar">
+        <button type="button" class="btn btn-secondary" id="back-home">← 목록으로</button>
+        <button type="button" class="btn btn-secondary" id="tts-speak">읽어 주기</button>
+        <button type="button" class="btn btn-secondary" id="tts-stop">읽기 멈춤</button>
+        <button type="button" class="btn btn-secondary" id="hint-btn">정답 보기</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
+        <p class="progress-text" id="progress-text" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="kiosk" role="region" aria-label="연습용 키오스크 화면">
+        <div class="kiosk-bar">
+          <span class="kiosk-bar-tag">연습용</span>
+          <span id="kiosk-scenario-title"></span>
+          <span class="kiosk-bar-note">실제 결제·발급 없음</span>
+        </div>
+        <div class="kiosk-screen" id="kiosk-screen">
+          <p class="step-sub" id="step-sub"></p>
+          <h2 class="step-title" id="step-title"></h2>
+          <div class="speech-bubble" id="step-prompt" aria-live="polite"></div>
+          <div class="step-terms" id="step-terms" aria-label="이 화면의 공통 낱말 풀이"></div>
+          <div class="kiosk-options" id="options"></div>
+          <p class="feedback" id="feedback" role="status" aria-live="polite" hidden></p>
+          <div class="hint-bubble" id="hint-bubble" role="note" hidden></div>
+        </div>
+      </div>
+
+      <div class="practice-links">
+        <button type="button" class="btn btn-cheat" data-open-cheatsheet>공통 메뉴 사전(치트시트)에서 낱말 다시 보기 →</button>
+        <button type="button" class="btn btn-secondary" id="share-btn">이 연습 링크 복사</button>
+      </div>
+      <p class="help" id="share-status" role="status"></p>
+    </section>
+
+    <section id="complete-view" class="card complete-card" hidden aria-labelledby="complete-title">
+      <p class="complete-mark" aria-hidden="true">✓</p>
+      <h2 id="complete-title" tabindex="-1">잘하셨어요!</h2>
+      <p id="complete-text" class="complete-text"></p>
+      <p id="complete-stats" class="complete-stats"></p>
+      <h3>실제 키오스크에서 써먹는 팁</h3>
+      <ul id="complete-tips" class="tips"></ul>
+      <div class="complete-actions">
+        <button type="button" class="btn btn-primary" id="retry-btn">다시 연습</button>
+        <button type="button" class="btn btn-secondary" id="another-btn">다른 시나리오 고르기</button>
+        <button type="button" class="btn btn-cheat" data-open-cheatsheet>공통 메뉴 사전에서 낱말 복습하기 →</button>
+        <button type="button" class="btn btn-secondary" id="share-btn-2">이 연습 링크 복사</button>
+      </div>
+      <p class="help" id="share-status-2" role="status"></p>
+    </section>
+  </div>
+
+  <div id="panel-cheatsheet" role="tabpanel" aria-labelledby="tab-cheatsheet-btn" hidden>
+    <section class="card" aria-labelledby="cheat-title">
+      <h2 id="cheat-title">공통 메뉴 사전</h2>
+      <p class="help">다른 가게 기기에서도 이 단어만 찾으면 돼요. 범주를 고르거나 낱말로 찾아보세요. 모든 풀이는 이 화면 안의 공통 자료에서만 가져옵니다.</p>
+      <div class="field">
+        <label for="cheat-query">낱말·설명 검색</label>
+        <div class="search-row">
+          <input type="search" id="cheat-query" placeholder="예: 포장, ICE, 건너뛰기, 처방전, 지문" autocomplete="off" aria-describedby="cheat-count">
+          <button type="button" class="btn btn-secondary" id="cheat-clear">검색 초기화</button>
+        </div>
+      </div>
+      <div class="filter-chips" id="cheat-categories" role="group" aria-label="범주 선택"></div>
+      <p class="result-count" id="cheat-count" role="status" aria-live="polite"></p>
+      <p class="empty-result" id="cheat-empty" hidden>찾는 단어가 없어요. 다른 낱말로 찾아보거나 범주를 ‘전체’로 바꿔 보세요.</p>
+      <div class="cheat-list" id="cheat-list"></div>
+      <p class="after-note"><button type="button" class="btn btn-secondary" data-tab-go="practice">← 연습 화면으로 돌아가기</button></p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="guide-title">
+    <h2 id="guide-title">연습 전에 알아 두면 좋아요</h2>
+    <ul class="tips">
+      <li>화면은 대부분 <strong>손가락으로 한 번 누르기</strong>로 진행돼요. 잘못 눌렀으면 <strong>취소·이전·처음으로</strong>를 찾으세요.</li>
+      <li><strong>옵션 추가·포인트 적립·제휴할인</strong>은 원하지 않으면 <strong>건너뛰기·아니오</strong>를 누르면 돼요. 가입하지 않아도 주문할 수 있어요.</li>
+      <li>기기마다 버튼 위치는 조금씩 달라도 <strong>단어는 비슷해요</strong>. 모르면 공통 메뉴 사전을 보거나 직원에게 물어보세요.</li>
+    </ul>
+    <p class="help">이 앱은 <span data-brand>AIorSI</span>가 만든 참고용 연습 도구이며, 실제 가게·기관·제조사와 무관합니다.</p>
+  </section>
 </main>
 <footer class="site-footer">
-<p><span data-brand>AIorSI</span> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a> · <a href="https://github.com/jjoljjol/kiosk-practice">GitHub</a></p>
+  <p><span data-brand>AIorSI</span> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a> · <a href="https://github.com/jjoljjol/kiosk-practice">GitHub</a></p>
+  <p class="footer-note">서버 없이 브라우저 안에서만 동작합니다. 개인정보 입력·전송·로그인이 없습니다.</p>
 </footer>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769" crossorigin="anonymous"></script>
 <script type="module" src="./app.js"></script>
