@@ -8,10 +8,12 @@ import {
   buildShareUrl,
   chooseOption,
   createRun,
+  formatCompletionStats,
   getCurrentStep,
   getHint,
   getProgress,
   parseScenarioParam,
+  revealHint,
   summarizeRun,
 } from './kiosk-core.js';
 
@@ -73,9 +75,10 @@ test('5개 시나리오 모두 정답 버튼만 눌러 끝까지 완주한다', 
     assert.equal(getCurrentStep(run), null);
     assert.equal(getHint(run), null);
     const progress = getProgress(run);
+    const actualSteps = run.history.filter((h) => h.correct === true).length;
     assert.equal(progress.completed, true);
-    assert.equal(progress.stepNumber, scenario.steps.length);
-    assert.equal(progress.total, scenario.steps.length);
+    assert.equal(progress.stepNumber, actualSteps);
+    assert.equal(progress.total, actualSteps);
     assert.equal(progress.ratio, 1);
     const summary = summarizeRun(run);
     assert.equal(summary.status, 'done');
@@ -97,6 +100,110 @@ test('진행 도트: 단계 번호와 총 단계 수가 맞다', () => {
   p = getProgress(run);
   assert.equal(p.stepNumber, 2);
   assert.equal(p.ratio, 1 / scenario.steps.length);
+});
+
+test('5개 시나리오 진행 단계 번호가 시작부터 완료까지 1씩 연속 증가한다', () => {
+  for (const scenario of SCENARIOS) {
+    let run = createRun(scenario.id);
+    let previous = 0;
+    let guard = 0;
+    while (run.status !== 'done') {
+      assert.ok(guard < 100, `${scenario.id} 무한 반복`);
+      guard += 1;
+      const p = getProgress(run);
+      assert.equal(p.stepNumber, previous + 1, `${scenario.id} ${guard}번째 화면 단계 번호`);
+      assert.ok(p.stepNumber <= p.total, `${scenario.id} 단계 번호가 총 단계 수를 넘지 않음`);
+      assert.equal(p.completed, false);
+      previous = p.stepNumber;
+      const step = getCurrentStep(run);
+      const correct = step.options.find((o) => o.correct);
+      run = chooseOption(run, correct.id).run;
+    }
+    const end = getProgress(run);
+    assert.equal(end.completed, true);
+    assert.equal(end.stepNumber, previous, `${scenario.id} 완료 화면에서도 번호가 건너뛰지 않음`);
+    assert.equal(end.total, previous, `${scenario.id} 실제 거쳐 간 화면 수와 총 단계 수가 같음`);
+    assert.equal(end.stepNumber, run.history.length);
+  }
+});
+
+test('분기 시나리오(무인민원발급기 지문·병원 지문)도 단계 번호가 연속된다', () => {
+  const docBase = advanceTo(createRun('kiosk-doc'), 'verify-method');
+  const docBefore = getProgress(docBase);
+  assert.equal(docBefore.stepNumber, 6);
+  const docFinger = chooseOption(docBase, 'finger').run;
+  const docAfter = getProgress(docFinger);
+  assert.equal(docAfter.stepNumber, docBefore.stepNumber + 1);
+  assert.equal(docAfter.total, docBefore.total, '같은 길이의 분기라 총 단계 수 유지');
+  const docDone = finishWithCorrect(docFinger);
+  const docEnd = getProgress(docDone);
+  assert.equal(docEnd.stepNumber, docEnd.total);
+  assert.equal(docEnd.stepNumber, docDone.history.length);
+  assert.ok(docEnd.stepNumber > docAfter.stepNumber, '지문 분기도 끝까지 1씩 증가');
+  assert.equal(docDone.history.length, 11, '무인민원발급기 실제 화면 11개');
+
+  const hospitalBase = advanceTo(createRun('hospital'), 'identity');
+  const hospitalBefore = getProgress(hospitalBase);
+  assert.equal(hospitalBefore.stepNumber, 3);
+  const fingerStep = chooseOption(hospitalBase, 'finger').run;
+  const afterFinger = getProgress(fingerStep);
+  assert.equal(getCurrentStep(fingerStep).id, 'hospital-fingerprint');
+  assert.equal(afterFinger.stepNumber, hospitalBefore.stepNumber + 1, '지문 단계로 넘어가도 번호는 1 증가');
+  assert.equal(afterFinger.stepNumber, 4);
+  const hospitalDone = finishWithCorrect(fingerStep);
+  const hospitalEnd = getProgress(hospitalDone);
+  assert.equal(hospitalEnd.stepNumber, hospitalEnd.total);
+  assert.equal(hospitalEnd.stepNumber, hospitalDone.history.length);
+  assert.equal(hospitalDone.history.length, 12);
+  assert.equal(formatCompletionStats(summarizeRun(hospitalDone)), '12단계를 한 번에 다 맞혔어요!');
+});
+
+test('정답 보기 사용 여부에 따라 완료 문구가 달라지고 감점은 없다', () => {
+  const noHint = finishWithCorrect(createRun('cafe'));
+  assert.equal(noHint.mistakes, 0);
+  assert.equal(noHint.hintUsed, false);
+  assert.equal(formatCompletionStats(summarizeRun(noHint)), '10단계를 한 번에 다 맞혔어요!');
+
+  let hinted = createRun('cafe');
+  const before = getCurrentStep(hinted);
+  hinted = revealHint(hinted);
+  assert.equal(hinted.hintUsed, true);
+  assert.equal(hinted.mistakes, 0, '정답 보기는 감점하지 않음');
+  assert.equal(hinted.stepIndex, 0, '정답 보기는 단계를 넘기지 않음');
+  assert.equal(getCurrentStep(hinted).id, before.id);
+  hinted = finishWithCorrect(hinted);
+  const info = summarizeRun(hinted);
+  assert.equal(info.hintUsed, true);
+  assert.equal(info.mistakes, 0);
+  const text = formatCompletionStats(info);
+  assert.equal(text.includes('한 번에 다 맞혔어요'), false, '정답을 본 경우 기존 만점 문구 금지');
+  assert.ok(text.includes('정답을 보며'), text);
+
+  // 3번 오답 뒤 자동으로 보여 준 정답 안내도 같은 기준으로 기록된다
+  let auto = createRun('cafe');
+  auto = chooseOption(auto, getHint(auto).id).run;
+  const step = getCurrentStep(auto);
+  const wrong = step.options.find((o) => !o.correct && !o.neutral);
+  let result;
+  for (let i = 0; i < HINT_AFTER_WRONG; i += 1) {
+    result = chooseOption(auto, wrong.id);
+    auto = result.run;
+  }
+  assert.equal(result.showHint, true);
+  assert.equal(auto.hintUsed, true);
+  const autoDone = finishWithCorrect(auto);
+  const autoInfo = summarizeRun(autoDone);
+  assert.equal(autoInfo.hintUsed, true);
+  assert.equal(autoInfo.mistakes, HINT_AFTER_WRONG);
+  assert.equal(formatCompletionStats(autoInfo).includes('한 번에 다 맞혔어요'), false);
+
+  // 정답 보기 없이 한 번 틀린 경우는 기존 문구 유지
+  let wrongOnce = chooseOption(createRun('cafe'), 'touch').run;
+  const s2 = getCurrentStep(wrongOnce);
+  wrongOnce = chooseOption(wrongOnce, s2.options.find((o) => !o.correct && !o.neutral).id).run;
+  wrongOnce = finishWithCorrect(wrongOnce);
+  assert.equal(wrongOnce.hintUsed, false);
+  assert.equal(formatCompletionStats(summarizeRun(wrongOnce)), '10단계 중 1번 헤맸지만 끝까지 해냈어요!');
 });
 
 test('오답을 누르면 감점 없이 같은 단계에 머물고 부드러운 힌트를 보여 준다', () => {
@@ -201,7 +308,7 @@ test('화면 구성: 연습 하단·완료 화면에서 공통 메뉴 사전 탭
 
 test('PWA: 서비스 워커 캐시가 범프되고 새 모듈을 포함한다', () => {
   const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const CACHE = 'aiorsi-kiosk-practice-v0\.2\.2'/);
+  assert.match(sw, /const CACHE = 'aiorsi-kiosk-practice-v0\.2\.3'/);
   for (const file of ['./kiosk-terms.js', './scenarios.js', './scenarios-more.js', './kiosk-core.js', './app.js', './styles.css', './index.html']) {
     assert.ok(sw.includes(`'${file}'`), `SHELL에 ${file} 필요`);
   }
@@ -351,5 +458,5 @@ test('서비스 워커는 network-first이고 오프라인 fallback을 쓴다', 
   assert.ok(!handler.includes('caches.match(req).then((hit) => hit || fetch'), 'cache-first가 아님');
   assert.ok(handler.includes("req.mode === 'navigate'"));
   assert.ok(handler.includes("caches.match('./index.html')"));
-  assert.ok(sw.includes("const CACHE = 'aiorsi-kiosk-practice-v0.2.2'"));
+  assert.ok(sw.includes("const CACHE = 'aiorsi-kiosk-practice-v0.2.3'"));
 });

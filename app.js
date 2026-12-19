@@ -5,11 +5,13 @@ import {
   buildShareUrl,
   chooseOption,
   createRun,
+  formatCompletionStats,
   getCurrentStep,
   getHint,
   getProgress,
   getRunScenario,
   parseScenarioParam,
+  revealHint,
   summarizeRun,
 } from './kiosk-core.js';
 
@@ -219,7 +221,7 @@ function renderScenarioList() {
       el('button', {
         type: 'button',
         class: 'btn btn-primary scenario-start',
-        text: done ? '다시 연습하기' : `연습 시작하기 (${s.steps.length}단계)`,
+        text: done ? '다시 연습하기' : `연습 시작하기 (${getProgress(createRun(s.id)).total}단계)`,
         onclick: () => startScenario(s.id),
       }),
     ]);
@@ -376,6 +378,7 @@ $('#hint-btn').addEventListener('click', () => {
   const step = getCurrentStep(run);
   const hint = getHint(run);
   if (!step || !hint) return;
+  run = revealHint(run);
   showHintMessage(`정답은 "${hint.label}" 버튼이에요. 눌러 보세요.`);
   spotlightCorrect(step);
   speak(`정답은 ${hint.label} 버튼이에요.`);
@@ -395,9 +398,7 @@ function showComplete() {
   setView('complete');
   $('#complete-title').textContent = info.doneTitle;
   $('#complete-text').textContent = `${info.doneText} (${info.title})`;
-  $('#complete-stats').textContent = info.mistakes === 0
-    ? `${info.total}단계를 한 번에 다 맞혔어요!`
-    : `${info.total}단계 중 ${info.mistakes}번 헤맸지만 끝까지 해냈어요!`;
+  $('#complete-stats').textContent = formatCompletionStats(info);
   const tips = $('#complete-tips');
   clear(tips);
   for (const tip of info.tips) tips.append(el('li', { text: tip }));
