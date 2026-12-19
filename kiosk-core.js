@@ -1,5 +1,5 @@
 // 키오스크 연습 상태 머신 (DOM 없이 동작하는 순수 함수)
-// run = { scenarioId, stepIndex, wrongAtStep, mistakes, status: 'playing'|'done', history: [] }
+// run = { scenarioId, stepIndex, wrongAtStep, mistakes, hintUsed, status: 'playing'|'done', history: [] }
 
 import { getScenario, SCENARIOS } from './scenarios.js';
 
@@ -13,6 +13,7 @@ export function createRun(scenarioId) {
     stepIndex: 0,
     wrongAtStep: 0,
     mistakes: 0,
+    hintUsed: false,
     status: 'playing',
     history: [],
   };
@@ -30,15 +31,48 @@ export function getCurrentStep(run) {
   return scenario.steps[run.stepIndex] || null;
 }
 
+function nextStepIndex(scenario, stepIndex, option) {
+  if (option && option.next) {
+    const targetIndex = scenario.steps.findIndex((s) => s.id === option.next);
+    if (targetIndex < 0) throw new RangeError(`다음 단계를 찾을 수 없습니다: ${option.next}`);
+    return targetIndex;
+  }
+  return stepIndex + 1;
+}
+
+// 현재 단계부터 끝까지 실제로 거쳐 갈 화면 수. 분기에서는 먼저 나오는 정답 길을 따른다.
+function remainingPathLength(scenario, stepIndex) {
+  let count = 0;
+  let idx = stepIndex;
+  const seen = new Set();
+  while (idx >= 0 && idx < scenario.steps.length && !seen.has(idx) && count < 200) {
+    seen.add(idx);
+    count += 1;
+    const step = scenario.steps[idx];
+    const correct = step.options.find((o) => o.correct);
+    if (!correct) break;
+    idx = nextStepIndex(scenario, idx, correct);
+  }
+  return count;
+}
+
 export function getProgress(run) {
   const scenario = getRunScenario(run);
-  const total = scenario.steps.length;
-  const done = run.status === 'done';
+  const completedSteps = run.history.filter((h) => h.correct === true).length;
+  if (run.status === 'done') {
+    const total = Math.max(completedSteps, 1);
+    return { stepNumber: total, total, completed: true, ratio: 1 };
+  }
+  if (!scenario.steps[run.stepIndex]) {
+    const total = Math.max(completedSteps, 1);
+    return { stepNumber: total, total, completed: false, ratio: 1 };
+  }
+  const total = completedSteps + remainingPathLength(scenario, run.stepIndex);
   return {
-    stepNumber: done ? total : Math.min(run.stepIndex + 1, total),
+    stepNumber: completedSteps + 1,
     total,
-    completed: done,
-    ratio: done ? 1 : run.stepIndex / total,
+    completed: false,
+    ratio: total ? completedSteps / total : 0,
   };
 }
 
@@ -78,6 +112,7 @@ export function chooseOption(run, optionId) {
     const done = nextIndex >= scenario.steps.length;
     const nextRun = {
       ...run,
+      hintUsed: Boolean(run.hintUsed),
       stepIndex: done ? scenario.steps.length : nextIndex,
       wrongAtStep: 0,
       mistakes: run.mistakes,
@@ -97,10 +132,12 @@ export function chooseOption(run, optionId) {
   }
 
   const wrongAtStep = run.wrongAtStep + 1;
+  const showHint = wrongAtStep >= HINT_AFTER_WRONG;
   const nextRun = {
     ...run,
     wrongAtStep,
     mistakes: run.mistakes + 1,
+    hintUsed: Boolean(run.hintUsed) || showHint,
     history: [...run.history, { stepId: step.id, optionId: option.id, correct: false }],
   };
   return {
@@ -109,7 +146,7 @@ export function chooseOption(run, optionId) {
     option,
     step,
     feedback: option.hint || step.wrongHint,
-    showHint: wrongAtStep >= HINT_AFTER_WRONG,
+    showHint,
     done: false,
     nextStep: null,
   };
@@ -122,18 +159,39 @@ export function getHint(run) {
   return step.options.find((o) => o.correct) || null;
 }
 
+// "정답 보기" 버튼을 눌렀을 때 정답을 본 사실을 기록한다.
+export function revealHint(run) {
+  if (!run || run.status === 'done') return run;
+  if (run.hintUsed) return run;
+  return { ...run, hintUsed: true };
+}
+
 export function summarizeRun(run) {
   const scenario = getRunScenario(run);
+  const traversed = run.history.filter((h) => h.correct === true).length;
   return {
     scenarioId: scenario.id,
     title: scenario.title,
     doneTitle: scenario.doneTitle,
     doneText: scenario.doneText,
     tips: scenario.tips.slice(),
-    total: scenario.steps.length,
+    total: run.status === 'done' && traversed > 0 ? traversed : scenario.steps.length,
     mistakes: run.mistakes,
+    hintUsed: Boolean(run.hintUsed),
     status: run.status,
   };
+}
+
+// 완료 화면 문구. 정답을 본 경우(직접 누름·3번 오답 뒤 자동 안내 모두)에는 다른 격려 문구를 쓴다.
+export function formatCompletionStats(info) {
+  const total = info.total;
+  const mistakes = info.mistakes || 0;
+  if (info.hintUsed) {
+    if (mistakes > 0) return `${total}단계를 정답을 보며 ${mistakes}번 헤맸지만 끝까지 해냈어요!`;
+    return `${total}단계를 정답을 보며 끝까지 해냈어요! 다음에는 혼자서도 해봐요.`;
+  }
+  if (mistakes > 0) return `${total}단계 중 ${mistakes}번 헤맸지만 끝까지 해냈어요!`;
+  return `${total}단계를 한 번에 다 맞혔어요!`;
 }
 
 // 공유 링크용: ?scenario=<id> 읽기/만들기

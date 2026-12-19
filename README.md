@@ -21,7 +21,7 @@
 | TTS | 화면 글 읽어 주기(ko-KR, 브라우저 내장 음성) · 읽어 주기/읽기 멈춤 버튼 · 설정 저장 |
 | 공유 | `?scenario=cafe` 같은 시나리오 링크 복사(자녀·복지관에 보내기) |
 | 저장 | 글자 크기·소리 설정, 완료한 시나리오 표시를 `localStorage`에만 저장 |
-| PWA | `manifest.webmanifest` + `sw.js` network-first + 오프라인 fallback 캐시(v0.2.2) |
+| PWA | `manifest.webmanifest` + `sw.js` network-first + 오프라인 fallback 캐시(v0.2.3) |
 | 광고 | 광고 스크립트 없음. 시나리오 목록 화면 아래 `hidden` 광고 자리 1개만. **연습 중 화면과 완료 화면에는 광고 0** |
 | 안전 | 특정 브랜드 상호·로고·화면 복제 없음. 가상의 일반화된 키오스크 UI만 사용 |
 
