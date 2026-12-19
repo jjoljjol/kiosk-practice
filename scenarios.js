@@ -21,7 +21,7 @@ const BASE_SCENARIOS = [
         terms: ['touch-start'],
         options: [
           { id: 'touch', label: '화면을 눌러 시작하기', correct: true, termId: 'touch-start' },
-          { id: 'call', label: '직원 호출', hint: '지금은 화면을 눌러 시작하는 단계예요. 화면 가운데를 눌러 보세요.' },
+          { id: 'call', label: '직원 호출', neutral: true, hint: '도움이 필요하면 직원을 불러도 돼요. 준비되면 "화면을 눌러 시작하기"를 눌러 주세요.' },
         ],
         wrongHint: '화면 아무 곳이나 손가락으로 눌러 보세요.',
         success: '화면을 눌러 주문을 시작했어요.',
@@ -125,15 +125,15 @@ const BASE_SCENARIOS = [
       {
         id: 'card-insert',
         title: '카드를 넣어 주세요',
-        sub: 'IC칩을 아래로',
-        prompt: '카드의 금속 칩(IC칩)이 아래쪽을 향하게 해서 투입구에 넣으세요.',
+        sub: '기기 그림 방향을 따라 주세요',
+        prompt: '카드 넣는 곳에 그려진 그림과 안내등을 보고, 기기에 표시된 방향대로 카드를 넣으세요. 기기마다 카드 넣는 방향이 달라요.',
         terms: ['card', 'slot', 'pin'],
         options: [
-          { id: 'chip-down', label: '카드를 아래로 넣기', sub: 'IC칩이 아래쪽', correct: true },
-          { id: 'chip-up', label: '카드를 위로 넣기', hint: '금속 칩(IC칩)이 아래쪽을 향해야 해요. "아래로 넣기"를 눌러 보세요.' },
+          { id: 'follow-guide', label: '기기 그림 방향대로 넣기', sub: '그림·안내등 확인', correct: true },
+          { id: 'reverse-guide', label: '그림과 반대로 넣기', hint: '기기에 그려진 카드 그림과 안내등을 먼저 확인하세요. 기기에 표시된 방향대로 넣어야 해요.' },
           { id: 'cash-insert', label: '현금 넣기', hint: '지금은 카드 결제 단계예요. 카드를 투입구에 넣어 보세요.' },
         ],
-        wrongHint: '카드의 금속 칩이 아래쪽을 향하게 넣으세요.',
+        wrongHint: '기기에 표시된 그림 방향을 따르세요. 카드 그림과 안내등을 확인하세요.',
         success: '카드를 넣었어요. 실제 기기에서는 결제가 끝나면 카드를 꼭 챙기세요.',
       },
       {
@@ -173,7 +173,7 @@ const BASE_SCENARIOS = [
         terms: ['touch-start'],
         options: [
           { id: 'touch', label: '화면을 눌러 시작하기', correct: true, termId: 'touch-start' },
-          { id: 'call', label: '직원 호출', hint: '지금은 화면을 눌러 시작하는 단계예요.', termId: 'help' },
+          { id: 'call', label: '직원 호출', neutral: true, hint: '도움이 필요하면 직원을 불러도 돼요. 준비되면 "화면을 눌러 시작하기"를 눌러 주세요.', termId: 'help' },
         ],
         wrongHint: '화면 아무 곳이나 손가락으로 눌러 보세요.',
         success: '화면을 눌러 주문을 시작했어요.',
@@ -290,14 +290,14 @@ const BASE_SCENARIOS = [
       {
         id: 'card-insert',
         title: '카드를 넣어 주세요',
-        sub: 'IC칩을 아래로',
-        prompt: '카드의 금속 칩(IC칩)이 아래쪽을 향하게 해서 투입구에 넣으세요.',
+        sub: '기기 그림 방향을 따라 주세요',
+        prompt: '카드 넣는 곳에 그려진 그림과 안내등을 보고, 기기에 표시된 방향대로 카드를 넣으세요. 기기마다 카드 넣는 방향이 달라요.',
         terms: ['card', 'slot'],
         options: [
-          { id: 'chip-down', label: '카드를 아래로 넣기', sub: 'IC칩이 아래쪽', correct: true },
-          { id: 'chip-up', label: '카드를 위로 넣기', hint: '금속 칩(IC칩)이 아래쪽을 향해야 해요. "아래로 넣기"를 눌러 보세요.' },
+          { id: 'follow-guide', label: '기기 그림 방향대로 넣기', sub: '그림·안내등 확인', correct: true },
+          { id: 'reverse-guide', label: '그림과 반대로 넣기', hint: '기기에 그려진 카드 그림과 안내등을 먼저 확인하세요. 기기에 표시된 방향대로 넣어야 해요.' },
         ],
-        wrongHint: '카드의 금속 칩이 아래쪽을 향하게 넣으세요.',
+        wrongHint: '기기에 표시된 그림 방향을 따르세요. 카드 그림과 안내등을 확인하세요.',
         success: '카드를 넣었어요. 결제가 끝나면 카드를 꼭 챙기세요.',
       },
     ],
@@ -332,6 +332,7 @@ export function validateScenarios(list = SCENARIOS, hasTerm) {
     ids.add(s.id);
     if (!s.title || !s.doneTitle || !Array.isArray(s.tips) || s.tips.length < 3) errors.push(`${s.id}: 제목·완료 문구·팁 3개가 필요합니다`);
     if (!Array.isArray(s.steps) || s.steps.length < 5) errors.push(`${s.id}: 단계가 5개 이상이어야 합니다`);
+    const allStepIds = new Set((s.steps || []).map((st) => st.id));
     const stepIds = new Set();
     (s.steps || []).forEach((st) => {
       const label = `${s.id}.${st.id}`;
@@ -346,7 +347,8 @@ export function validateScenarios(list = SCENARIOS, hasTerm) {
         if (optIds.has(o.id)) errors.push(`${label}.${o.id}: 중복된 버튼 id`);
         optIds.add(o.id);
         if (!o.label) errors.push(`${label}.${o.id}: 버튼 이름이 없습니다`);
-        if (!o.correct && !o.hint) errors.push(`${label}.${o.id}: 오답 힌트가 없습니다`);
+        if (!o.correct && !o.neutral && !o.hint) errors.push(`${label}.${o.id}: 오답 힌트가 없습니다`);
+        if (o.next && !allStepIds.has(o.next)) errors.push(`${label}.${o.id}: 없는 다음 단계(${o.next})`);
       }
       for (const termId of st.terms || []) {
         if (hasTerm && !hasTerm(termId)) errors.push(`${label}: 없는 용어(${termId})`);

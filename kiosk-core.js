@@ -51,12 +51,34 @@ export function chooseOption(run, optionId) {
   const option = step.options.find((o) => o.id === optionId);
   if (!option) throw new RangeError(`이 화면에 없는 버튼: ${optionId}`);
 
+  if (option.neutral) {
+    const nextRun = {
+      ...run,
+      history: [...run.history, { stepId: step.id, optionId: option.id, correct: null, neutral: true }],
+    };
+    return {
+      run: nextRun,
+      outcome: 'neutral',
+      option,
+      step,
+      feedback: option.hint || '이 선택은 점수에 들어가지 않아요.',
+      showHint: false,
+      done: false,
+      nextStep: null,
+    };
+  }
+
   if (option.correct) {
-    const nextIndex = run.stepIndex + 1;
+    let nextIndex = run.stepIndex + 1;
+    if (option.next) {
+      const targetIndex = scenario.steps.findIndex((s) => s.id === option.next);
+      if (targetIndex < 0) throw new RangeError(`다음 단계를 찾을 수 없습니다: ${option.next}`);
+      nextIndex = targetIndex;
+    }
     const done = nextIndex >= scenario.steps.length;
     const nextRun = {
       ...run,
-      stepIndex: nextIndex,
+      stepIndex: done ? scenario.steps.length : nextIndex,
       wrongAtStep: 0,
       mistakes: run.mistakes,
       status: done ? 'done' : 'playing',

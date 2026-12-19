@@ -289,6 +289,8 @@ function renderStep() {
   const hintBox = $('#hint-bubble');
   hintBox.hidden = true;
   hintBox.textContent = '';
+  const neutralNote = $('#neutral-note');
+  if (neutralNote) neutralNote.hidden = !step.options.some((o) => o.neutral);
 
   const optionsWrap = $('#options');
   clear(optionsWrap);
@@ -334,9 +336,18 @@ function handleChoice(optionId) {
   const feedback = $('#feedback');
   feedback.hidden = false;
 
+  if (result.outcome === 'neutral') {
+    clicked?.classList.add('is-neutral');
+    feedback.classList.remove('is-ok');
+    feedback.classList.add('is-neutral');
+    feedback.textContent = `이 선택은 점수에 들어가지 않아요. ${result.feedback}`;
+    speak(feedback.textContent);
+    return;
+  }
+
   if (result.outcome === 'wrong') {
     clicked?.classList.add('is-wrong');
-    feedback.classList.remove('is-ok');
+    feedback.classList.remove('is-ok', 'is-neutral');
     feedback.textContent = result.feedback;
     speak(result.feedback);
     if (result.showHint) {
@@ -348,6 +359,7 @@ function handleChoice(optionId) {
   }
 
   // 정답: 잠깐 성공 안내를 보여 주고 다음 화면으로 넘어간다
+  feedback.classList.remove('is-neutral');
   feedback.classList.add('is-ok');
   feedback.textContent = `좋아요! ${result.feedback}`;
   speak(result.feedback);
