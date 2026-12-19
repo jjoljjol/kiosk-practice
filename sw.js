@@ -1,5 +1,5 @@
-const CACHE = 'aiorsi-v0.1.0';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './app-core.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './privacy.html', './terms.html'];
+const CACHE = 'aiorsi-kiosk-practice-v0.2.0';
+const SHELL = ['./', './index.html', './styles.css', './app.js', './app-core.js', './kiosk-terms.js', './scenarios.js', './scenarios-more.js', './kiosk-core.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
