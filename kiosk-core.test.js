@@ -63,12 +63,12 @@ test('5개 시나리오 모두 정답 버튼만 눌러 끝까지 완주한다', 
       assert.equal(result.outcome, 'correct');
       assert.ok(result.feedback && result.feedback.length > 0);
       run = result.run;
-      assert.equal(run.stepIndex, guard, '단계가 하나씩 진행됨');
+      assert.ok(run.stepIndex >= guard - 1, '단계가 뒤로 가지 않음');
       assert.equal(run.wrongAtStep, 0);
     }
     assert.equal(run.status, 'done');
     assert.equal(run.mistakes, 0);
-    assert.equal(run.history.length, scenario.steps.length);
+    assert.equal(run.history.length, guard);
     assert.ok(run.history.every((h) => h.correct));
     assert.equal(getCurrentStep(run), null);
     assert.equal(getHint(run), null);
@@ -100,12 +100,12 @@ test('진행 도트: 단계 번호와 총 단계 수가 맞다', () => {
 });
 
 test('오답을 누르면 감점 없이 같은 단계에 머물고 부드러운 힌트를 보여 준다', () => {
-  let run = createRun('cafe');
+  let run = chooseOption(createRun('cafe'), 'touch').run;
   const step = getCurrentStep(run);
-  const wrong = step.options.find((o) => !o.correct);
+  const wrong = step.options.find((o) => !o.correct && !o.neutral);
   const result = chooseOption(run, wrong.id);
   assert.equal(result.outcome, 'wrong');
-  assert.equal(result.run.stepIndex, 0, '단계가 넘어가지 않음');
+  assert.equal(result.run.stepIndex, 1, '단계가 넘어가지 않음');
   assert.equal(result.run.wrongAtStep, 1);
   assert.equal(result.run.mistakes, 1);
   assert.equal(result.run.status, 'playing');
@@ -116,13 +116,13 @@ test('오답을 누르면 감점 없이 같은 단계에 머물고 부드러운 
   // 원래 run은 바뀌지 않는다(순수 함수)
   assert.equal(run.wrongAtStep, 0);
   assert.equal(run.mistakes, 0);
-  assert.equal(run.history.length, 0);
+  assert.equal(run.history.length, 1);
 });
 
 test('세 번 틀리면 정답 깜빡임 안내를 보여 주고, 맞히면 오답 횟수가 초기화된다', () => {
-  let run = createRun('cafe');
+  let run = chooseOption(createRun('cafe'), 'touch').run;
   const step = getCurrentStep(run);
-  const wrong = step.options.find((o) => !o.correct);
+  const wrong = step.options.find((o) => !o.correct && !o.neutral);
   let result;
   for (let i = 1; i <= HINT_AFTER_WRONG; i += 1) {
     result = chooseOption(run, wrong.id);
@@ -137,7 +137,7 @@ test('세 번 틀리면 정답 깜빡임 안내를 보여 주고, 맞히면 오�
 
   const ok = chooseOption(run, hint.id);
   assert.equal(ok.outcome, 'correct');
-  assert.equal(ok.run.stepIndex, 1);
+  assert.equal(ok.run.stepIndex, 2);
   assert.equal(ok.run.wrongAtStep, 0);
   assert.equal(ok.run.mistakes, HINT_AFTER_WRONG, '누적 실수는 유지');
 });
@@ -193,15 +193,163 @@ test('화면 구성: 연습 하단·완료 화면에서 공통 메뉴 사전 탭
   const homeStart = html.indexOf('id="home-view"');
   assert.ok(html.slice(homeStart, practiceStart).includes('ad-slot'), '광고 자리는 목록 화면에만');
   assert.ok(!practiceBlock.includes('ad-slot') && !completeBlock.includes('ad-slot'));
-  assert.ok(html.includes('google-adsense-account'));
+  assert.ok(html.includes('id="neutral-note"'), '중립 선택 안내 요소가 있어야 함');
+  assert.ok(!html.includes('google-adsense-account'), 'AdSense 메타가 없어야 함');
+  assert.ok(!html.includes('pagead2.googlesyndication.com'), 'AdSense 스크립트가 없어야 함');
+  assert.ok(!html.includes('adsbygoogle'), 'AdSense 코드가 없어야 함');
 });
 
 test('PWA: 서비스 워커 캐시가 범프되고 새 모듈을 포함한다', () => {
   const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const CACHE = 'aiorsi-kiosk-practice-v0\.2\.1'/);
+  assert.match(sw, /const CACHE = 'aiorsi-kiosk-practice-v0\.2\.2'/);
   for (const file of ['./kiosk-terms.js', './scenarios.js', './scenarios-more.js', './kiosk-core.js', './app.js', './styles.css', './index.html']) {
     assert.ok(sw.includes(`'${file}'`), `SHELL에 ${file} 필요`);
   }
   const manifest = JSON.parse(readFileSync(new URL('./manifest.webmanifest', import.meta.url), 'utf8'));
   assert.match(manifest.lang, /ko/);
+});
+
+function advanceTo(run, targetId) {
+  let guard = 0;
+  while (getCurrentStep(run) && getCurrentStep(run).id !== targetId) {
+    assert.ok(guard < 30, `${targetId} 단계까지 너무 오래 걸림`);
+    guard += 1;
+    const step = getCurrentStep(run);
+    const correct = step.options.find((o) => o.correct);
+    run = chooseOption(run, correct.id).run;
+  }
+  assert.ok(getCurrentStep(run), `${targetId} 단계가 있어야 함`);
+  return run;
+}
+
+function finishWithCorrect(run) {
+  let guard = 0;
+  while (run.status !== 'done') {
+    assert.ok(guard < 30, '완주 무한 반복');
+    guard += 1;
+    const step = getCurrentStep(run);
+    const correct = step.options.find((o) => o.correct);
+    run = chooseOption(run, correct.id).run;
+  }
+  return run;
+}
+
+test('IC칩 방향을 절대 규칙으로 단정하는 문구가 없다', () => {
+  const files = ['scenarios.js', 'scenarios-more.js', 'kiosk-terms.js', 'index.html', 'README.md', 'privacy.html'];
+  const all = files.map((name) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8')).join('\n');
+  const banned = [
+    /IC칩을\s*아래로/,
+    /IC칩이\s*아래쪽/,
+    /IC칩[^\n]{0,20}(?:아래|위)쪽?/,
+    /(?:아래쪽|위쪽)[^\n]{0,15}향하/,
+    /카드를\s*(?:아래|위)로\s*넣/,
+    /chip-(?:down|up)/,
+    /일반적으로\s*위쪽/,
+  ];
+  for (const re of banned) assert.doesNotMatch(all, re, `남은 단정 표현: ${re}`);
+  assert.match(all, /기기에 표시된 그림 방향/);
+  assert.match(all, /안내등/);
+});
+
+test('무인민원발급기: 200원 수수료 고지와 실제 흐름 단계가 있다', () => {
+  const doc = getScenario('kiosk-doc');
+  assert.deepEqual(doc.steps.map((s) => s.id), [
+    'start', 'document', 'copies', 'fee', 'identity', 'verify-method', 'id-card', 'fingerprint', 'pay-method', 'card-insert', 'print', 'collect',
+  ]);
+  const blob = JSON.stringify(doc);
+  assert.ok(!blob.includes('500원'), '옛 500원 수수료가 남으면 안 됨');
+  assert.match(blob, /무인발급기 기준 200원\(지자체에 따라 다를 수 있음\)/);
+  assert.match(blob, /창구[^\n]{0,20}400원/);
+  assert.match(blob, /지자체 조례/);
+  assert.ok(doc.steps.find((s) => s.id === 'copies').prompt.includes('부수'));
+  assert.ok(doc.steps.find((s) => s.id === 'identity').prompt.includes('주민등록번호'));
+  assert.ok(doc.steps.find((s) => s.id === 'pay-method').prompt.includes('신용카드'));
+});
+
+test('무인민원발급기: 신분증과 지문 분기가 각자 다른 단계로 이어진다', () => {
+  const base = advanceTo(createRun('kiosk-doc'), 'verify-method');
+  const method = getCurrentStep(base);
+  const cardOpt = method.options.find((o) => o.id === 'card-scan');
+  const fingerOpt = method.options.find((o) => o.id === 'finger');
+  assert.ok(cardOpt.correct && fingerOpt.correct, '두 방법 모두 본인 확인 수단');
+
+  const cardResult = chooseOption(base, 'card-scan');
+  assert.equal(cardResult.outcome, 'correct');
+  assert.equal(getCurrentStep(cardResult.run).id, 'id-card');
+  const cardDone = finishWithCorrect(cardResult.run);
+  assert.equal(cardDone.status, 'done');
+  assert.equal(cardDone.mistakes, 0);
+  assert.ok(cardDone.history.some((h) => h.stepId === 'id-card'));
+  assert.ok(!cardDone.history.some((h) => h.stepId === 'fingerprint'));
+
+  const fingerResult = chooseOption(base, 'finger');
+  assert.equal(fingerResult.outcome, 'correct');
+  assert.equal(getCurrentStep(fingerResult.run).id, 'fingerprint');
+  const fingerDone = finishWithCorrect(fingerResult.run);
+  assert.equal(fingerDone.status, 'done');
+  assert.equal(fingerDone.mistakes, 0);
+  assert.ok(fingerDone.history.some((h) => h.stepId === 'fingerprint'));
+  assert.ok(!fingerDone.history.some((h) => h.stepId === 'id-card'));
+});
+
+test('중립 선택(직원 호출·언어 선택)은 mistakes를 올리지 않는다', () => {
+  for (const scenario of SCENARIOS) {
+    const start = scenario.steps[0];
+    for (const opt of start.options) {
+      if (opt.id === 'lang' || opt.id === 'call') assert.equal(opt.neutral, true, `${scenario.id}.${opt.id}`);
+    }
+  }
+  const run = createRun('cafe');
+  const call = getCurrentStep(run).options.find((o) => o.id === 'call');
+  assert.equal(call.neutral, true);
+  const result = chooseOption(run, 'call');
+  assert.equal(result.outcome, 'neutral');
+  assert.equal(result.run.stepIndex, 0);
+  assert.equal(result.run.mistakes, 0);
+  assert.equal(result.run.wrongAtStep, 0);
+  assert.equal(result.run.status, 'playing');
+  assert.ok(result.feedback.length > 0);
+  assert.equal(run.mistakes, 0, '원래 run은 바뀌지 않음');
+
+  // 실제로 틀린 선택은 계속 오답으로 남는다
+  let wrongRun = chooseOption(createRun('cafe'), 'touch').run;
+  const wrong = chooseOption(wrongRun, 'store');
+  assert.equal(wrong.outcome, 'wrong');
+  assert.equal(wrong.run.mistakes, 1);
+
+  const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("result.outcome === 'neutral'"));
+  assert.ok(app.includes('점수에 들어가지 않아요'));
+});
+
+test('병원: 본인 확인과 의료진 선택 단계가 실제 순서로 들어 있다', () => {
+  const hospital = getScenario('hospital');
+  const ids = hospital.steps.map((s) => s.id);
+  assert.ok(ids.indexOf('identity') > ids.indexOf('visit-type'));
+  assert.ok(ids.indexOf('identity') < ids.indexOf('department'));
+  assert.ok(ids.indexOf('doctor') > ids.indexOf('department'));
+  assert.ok(ids.indexOf('doctor') < ids.indexOf('reception'));
+  const identity = hospital.steps.find((s) => s.id === 'identity');
+  assert.ok(identity.options.find((o) => o.id === 'rrn' && o.correct));
+  assert.ok(identity.options.find((o) => o.id === 'card' && o.correct));
+  assert.ok(identity.options.find((o) => o.id === 'finger' && o.correct));
+
+  const base = advanceTo(createRun('hospital'), 'identity');
+  assert.equal(getCurrentStep(chooseOption(base, 'rrn').run).id, 'department');
+  assert.equal(getCurrentStep(chooseOption(base, 'card').run).id, 'department');
+  const finger = chooseOption(base, 'finger');
+  assert.equal(getCurrentStep(finger.run).id, 'hospital-fingerprint');
+  assert.equal(getCurrentStep(chooseOption(finger.run, 'hold').run).id, 'department');
+  assert.equal(finishWithCorrect(finger.run).mistakes, 0);
+});
+
+test('서비스 워커는 network-first이고 오프라인 fallback을 쓴다', () => {
+  const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
+  const handler = sw.slice(sw.indexOf("self.addEventListener('fetch'"));
+  assert.ok(handler.includes('fetch(req)'), '네트워크 요청을 먼저 보냄');
+  assert.ok(handler.indexOf('fetch(req)') < handler.indexOf('caches.match(req)'), '캐시보다 네트워크가 먼저');
+  assert.ok(!handler.includes('caches.match(req).then((hit) => hit || fetch'), 'cache-first가 아님');
+  assert.ok(handler.includes("req.mode === 'navigate'"));
+  assert.ok(handler.includes("caches.match('./index.html')"));
+  assert.ok(sw.includes("const CACHE = 'aiorsi-kiosk-practice-v0.2.2'"));
 });
