@@ -1,4 +1,4 @@
-const CACHE = 'aiorsi-kiosk-practice-v0.2.0';
+const CACHE = 'aiorsi-kiosk-practice-v0.2.1';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './app-core.js', './kiosk-terms.js', './scenarios.js', './scenarios-more.js', './kiosk-core.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './privacy.html', './terms.html'];
 
 self.addEventListener('install', (event) => {

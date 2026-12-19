@@ -198,7 +198,7 @@ test('화면 구성: 연습 하단·완료 화면에서 공통 메뉴 사전 탭
 
 test('PWA: 서비스 워커 캐시가 범프되고 새 모듈을 포함한다', () => {
   const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const CACHE = 'aiorsi-kiosk-practice-v0\.2\.0'/);
+  assert.match(sw, /const CACHE = 'aiorsi-kiosk-practice-v0\.2\.1'/);
   for (const file of ['./kiosk-terms.js', './scenarios.js', './scenarios-more.js', './kiosk-core.js', './app.js', './styles.css', './index.html']) {
     assert.ok(sw.includes(`'${file}'`), `SHELL에 ${file} 필요`);
   }
